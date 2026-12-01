@@ -1,7 +1,7 @@
-import type { AxiosRequestConfig } from 'axios';
+import { AxiosRequestConfig } from 'axios';
 import { UseApiParams } from '../useApi';
 import { KeyValueObject } from './KeyValueObject';
-export declare type ApiRequestParams = {
+export type ApiRequestParams = {
     params?: KeyValueObject;
     query?: KeyValueObject;
     body?: KeyValueObject;

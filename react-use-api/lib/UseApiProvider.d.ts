@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { UseApiConfig } from './UseApiContext';
+import * as React from 'react';
 declare interface UseApiProviderProps {
     config: UseApiConfig;
     children: React.ReactNode;

@@ -5,6 +5,8 @@
 ## Getting Started
 
 ```bash
+bun add @asxasdfghjkl/react-use-api axios
+or
 yarn add @asxasdfghjkl/react-use-api axios
 or
 npm install @asxasdfghjkl/react-use-api axios

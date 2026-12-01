@@ -1,8 +1,8 @@
-import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import React from 'react';
+import { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { default as React } from 'react';
 import { LoadingState } from './LoadingState';
 import { ApiRequestParams } from './types/ApiRequestParams';
-export declare type UseApiParams<TPayload, TData> = {
+export type UseApiParams<TPayload, TData> = {
     url: string;
     method?: 'get' | 'post' | 'put' | 'patch' | 'delete';
     initialValue: TData;

@@ -1,11 +1,16 @@
 {
 	"name": "react-api-hook-proj",
 	"private": true,
+	"packageManager": "bun@1.4.2",
 	"workspaces": {
 		"packages": [
-			"react-ues-api",
+			"react-use-api",
 			"demo"
 		]
+	},
+	"scripts": {
+		"dev": "bun run --cwd demo dev",
+		"build": "bun run --cwd react-use-api build && bun run --cwd demo build"
 	},
 	"dependencies": {}
 }

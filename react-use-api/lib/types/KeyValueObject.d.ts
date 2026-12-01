@@ -1,3 +1,3 @@
-export declare type KeyValueObject = {
+export type KeyValueObject = {
     [key: string]: any;
 };

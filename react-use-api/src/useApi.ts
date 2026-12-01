@@ -61,7 +61,7 @@ export function useApi<TPayload = any, TData = TPayload>(
     trigger: 0,
   } as ApiRequestParams & { trigger: number });
   const apiPromise = React.useRef(makePromise<TData>());
-  const debounceRef = React.useRef<number>();
+  const debounceRef = React.useRef<number | undefined>(undefined);
   const retryCountRef = React.useRef<number>(0);
 
   const trigger = React.useCallback((apiParams?: ApiRequestParams) => {

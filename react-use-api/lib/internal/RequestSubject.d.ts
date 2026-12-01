@@ -1,4 +1,4 @@
-declare type Subscriber<TData> = {
+type Subscriber<TData> = {
     onNext: (data: TData) => void;
     onError?: (reason?: any) => void;
 };

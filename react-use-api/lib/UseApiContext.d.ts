@@ -1,6 +1,6 @@
-import type { AxiosRequestConfig, AxiosResponse } from 'axios';
-import React from 'react';
-export declare type UseApiConfig = {
+import { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { default as React } from 'react';
+export type UseApiConfig = {
     baseUrl?: string;
     accessToken?: string;
     onBeforeRequest?: (request: AxiosRequestConfig) => AxiosRequestConfig;

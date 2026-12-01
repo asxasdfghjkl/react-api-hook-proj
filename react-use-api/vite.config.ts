@@ -13,7 +13,7 @@ export default defineConfig({
 	build: {
 		outDir: 'lib',
 		lib: {
-			entry: path.resolve(__dirname, 'src/index.ts'),
+			entry: path.resolve(import.meta.dirname, 'src/index.ts'),
 			name: 'react-use-api',
 			formats: ['es', 'umd', 'cjs'],
 			fileName: format => `index.${format}.js`,

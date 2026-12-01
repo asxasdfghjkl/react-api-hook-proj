@@ -15,25 +15,26 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && yarn test:bundle",
+    "build": "tsc && vite build && bun run test:bundle",
     "test:bundle": "node scripts/check-react-externals.mjs",
     "preview": "vite preview"
   },
   "dependencies": {},
   "peerDependencies": {
-    "axios": ">=0.22.0",
-    "react": ">=16.8",
-    "react-dom": ">=16.8"
+    "axios": ">=1.21.0",
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0"
   },
   "devDependencies": {
-    "@types/node": "^18.8.3",
-    "@types/react": "^18.0.17",
-    "@types/react-dom": "^18.0.6",
-    "@vitejs/plugin-react": "^2.1.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/typescript6": "^6.0.2",
+    "@vitejs/plugin-react": "^6.3.0",
     "axios": "^1.21.1",
-    "typescript": "^4.6.4",
-    "vite": "^3.1.0",
-    "vite-plugin-dts": "^1.6.4"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-dts": "^5.1.2"
   },
   "files": [
     "./lib",

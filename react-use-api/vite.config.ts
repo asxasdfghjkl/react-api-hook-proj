@@ -16,7 +16,7 @@ export default defineConfig({
 			entry: path.resolve(import.meta.dirname, 'src/index.ts'),
 			name: 'react-use-api',
 			formats: ['es', 'umd', 'cjs'],
-			fileName: format => `index.${format}.js`,
+			fileName: format => (format === 'cjs' ? 'index.cjs' : `index.${format}.js`),
 		},
 		rollupOptions: {
 			external: ['react', 'react-dom', 'axios'],

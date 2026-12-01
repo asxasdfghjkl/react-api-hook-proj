@@ -1,4 +1,4 @@
-import { AxiosRequestConfig, AxiosResponse } from 'axios';
+import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import React from 'react';
 import { LoadingState } from './LoadingState';
 import { ApiRequestParams } from './types/ApiRequestParams';
@@ -11,8 +11,8 @@ export declare type UseApiParams<TPayload, TData> = {
     suspense?: boolean;
     debounce?: number;
     retry?: number;
-    onBeforeRequest?: (request: AxiosRequestConfig<any>) => AxiosRequestConfig<any>;
-    onSuccess?: (payload: TPayload, response: AxiosResponse<any, any>, resquest: ApiRequestParams) => TData;
+    onBeforeRequest?: (request: AxiosRequestConfig) => AxiosRequestConfig;
+    onSuccess?: (payload: TPayload, response: AxiosResponse<any>, resquest: ApiRequestParams) => TData;
     onError?: (error: any, setData: React.Dispatch<React.SetStateAction<TData>>) => void;
 };
 /**

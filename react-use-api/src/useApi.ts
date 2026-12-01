@@ -1,4 +1,5 @@
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios from 'axios';
+import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import React from 'react';
 import { makePromise } from './internal/makePromise';
 import { RequestSubject } from './internal/RequestSubject';
@@ -22,11 +23,11 @@ export type UseApiParams<TPayload, TData> = {
 
   retry?: number;
   onBeforeRequest?: (
-    request: AxiosRequestConfig<any>
-  ) => AxiosRequestConfig<any>;
+    request: AxiosRequestConfig
+  ) => AxiosRequestConfig;
   onSuccess?: (
     payload: TPayload,
-    response: AxiosResponse<any, any>,
+    response: AxiosResponse<any>,
     resquest: ApiRequestParams
   ) => TData;
   onError?: (
@@ -143,7 +144,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 
       const method = request.api?.method || params.method;
 
-      let axiosRequest: AxiosRequestConfig<any> = {
+      let axiosRequest: AxiosRequestConfig = {
         ...request.requestConfig,
         url: requestUrl,
         params: { ...request.query, ...request.requestConfig?.params },

@@ -7,7 +7,7 @@ export type ApiRequestParams = {
 	query?: KeyValueObject;
 	body?: KeyValueObject;
 	extra?: KeyValueObject;
-	requestConfig?: AxiosRequestConfig<any>;
+	requestConfig?: AxiosRequestConfig;
 	api?: Pick<UseApiParams<any, any>, 'cacheKey' | 'parallelKey' | 'method'> & {
 		clearCache?: string;
 	};

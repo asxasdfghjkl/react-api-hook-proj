@@ -10,7 +10,9 @@
 - **Promise-based** — `trigger()` resolves with the response data, rejects with the error.
 - **Cache** — cache by URL, by custom key, or not at all, per call.
 - **Request deduplication** — identical in-flight requests share one network call (`parallelKey`).
-- **Retry** — automatic retries with the same configuration.
+- **Retry** — per-request retry budget with a configurable `retryOn` policy.
+- **Errors** — every failure classified into a stable `ErrorReason` (`network`, `timeout`, `http_server`, `handling`, …).
+- **Timeout** — provider, hook or per-call Axios timeout.
 - **Debounce** — built-in, per hook.
 - **Suspense** — opt-in; throws the pending promise to the nearest `<Suspense>` boundary.
 - **Typed** — generics for payload and transformed data, full `.d.ts` output.
@@ -101,11 +103,13 @@ const [data, loadingState, trigger] = useApi<TPayload, TData>(options);
 | `cacheKey` | `string \| boolean` | — | `true` → key is the final URL. A string → explicit key. Omitted/`false` → no caching. |
 | `parallelKey` | `string \| boolean` | — | `true` → key is the final URL. Deduplicates concurrent identical requests; every subscriber receives the same response. |
 | `debounce` | `number` | — | Milliseconds to delay `trigger()`. Repeated calls reset the timer. |
-| `retry` | `number` | `0` | Retry attempts after a failed request. |
+| `timeout` | `number` | Axios default (`0`, no timeout) | Axios timeout in milliseconds. Overridden by `requestConfig.timeout`, overrides `UseApiConfig.timeout`. |
+| `retry` | `number` | `0` | Extra attempts after a failed request, counted per request. |
+| `retryOn` | `(info, error) => boolean` | `defaultRetryOn` | Decide whether a failure is retried. Replaces the default policy. |
 | `suspense` | `boolean` | `false` | While `Pending`, throw the request promise so a `<Suspense>` boundary renders the fallback. |
 | `onBeforeRequest` | `(config: AxiosRequestConfig) => AxiosRequestConfig` | — | Last-chance mutation of the Axios config, after the provider's own `onBeforeRequest`. |
-| `onSuccess` | `(payload, response, request) => TData` | — | Transform the payload before it is stored. Throw inside to route to `onError`. |
-| `onError` | `(error, setData) => void` | — | Receives the error and `setData` if you want to fall back to a value. |
+| `onSuccess` | `(payload, response, request) => TData` | — | Transform the payload before it is stored. Throw inside to route to `onError` as `handling`. |
+| `onError` | `(error, setData, info: ErrorInfo) => void` | — | Receives the error, `setData` for a fallback value, and the classified `ErrorInfo`. |
 
 ## Trigger params (`ApiRequestParams`)
 
@@ -125,8 +129,9 @@ const [data, loadingState, trigger] = useApi<TPayload, TData>(options);
 | --- | --- | --- |
 | `baseUrl` | `string` | Prefix for relative URLs. Absolute URLs are left untouched. |
 | `accessToken` | `string` | Sent as `Authorization: Bearer <token>`. |
+| `timeout` | `number` | Default Axios timeout for every hook in the tree. |
 | `onBeforeRequest` | `(config) => config` | Global mutation, e.g. adding headers. |
-| `onResponse` | `(response) => boolean \| Promise<boolean>` | Return `false` to drop a response (see caveats). |
+| `onResponse` | `(response) => boolean \| Promise<boolean>` | Return `false` to drop a response; the request then fails with reason `filtered`. |
 
 ## Recipes
 
@@ -200,14 +205,57 @@ const [product] = useApi({ url: '/products/{id}', initialValue: null, suspense: 
 const [data, state, load] = useApi({
 	url: '/flaky',
 	initialValue: null,
+	timeout: 8000,
 	retry: 2,
-	onError: (error, setData) => {
-		setData({ offline: true } as any);
+	onError: (error, setData, info) => {
+		if (info.reason === 'timeout') setData({ offline: true } as any);
 	},
 });
 ```
 
 Errors also reject the promise returned by `trigger()`, so `await load().catch(...)` works.
+
+### Retry policy
+
+```tsx
+import { defaultRetryOn } from '@asxasdfghjkl/react-use-api';
+
+// POST: retry only when the connection never reached the server
+useApi({
+	url: '/orders',
+	method: 'post',
+	initialValue: null,
+	retry: 2,
+	retryOn: info => info.reason === 'network',
+});
+
+// GET: keep the default policy, plus 503
+useApi({
+	url: '/feed',
+	initialValue: [],
+	retry: 3,
+	retryOn: info =>
+		defaultRetryOn(info) ||
+		(info.reason === 'http_server' && info.statusCode === 503),
+});
+```
+
+`defaultRetryOn` retries `network`, `http_server` and `http_client` `408` / `429`. Timeouts, cancellations and handler errors are not retried by default.
+
+### Classifying errors
+
+```ts
+import { getErrorReason } from '@asxasdfghjkl/react-use-api';
+
+try {
+	await load();
+} catch (error) {
+	const { reason, statusCode } = getErrorReason(error);
+	// 'network' | 'timeout' | 'canceled' | 'http_server' | 'http_client' | 'handling' | 'filtered' | 'unexpected'
+}
+```
+
+Full reference, including the reason table and error classes: [`docs/api-reference.md`](https://github.com/asxasdfghjkl/react-api-hook-proj/blob/master/react-use-api/docs/api-reference.md#errors).
 
 ### Typed payload ↔ data transformation
 
@@ -225,9 +273,12 @@ useApi<ApiProduct, Product>({
 ## Architecture notes
 
 - **No request on mount.** Requests are fired only by `trigger()`. There is deliberately no `immediate`/`autoFetch` option.
-- **Cache and dedupe state are module-global**, shared by every hook instance in the app. Keys are the final resolved URL unless you pass an explicit string.
-- **`onResponse` returning `false` drops the response**: the request's promise never settles and the hook stays `Pending`. Use it to ignore stale/irrelevant payloads, not to reject them.
+- **Cache and dedupe state are module-global**, shared by every hook instance in the app. Auto keys derive from method + URL + query + body; a query-less `GET` still uses the plain URL. The cache is capped at 100 entries with FIFO eviction.
+- **`onResponse` returning `false` fails the request** with reason `filtered`: `loadingState` becomes `Error` and the trigger promise rejects with `ApiResponseFilteredError`.
+- **No timeout by default.** Without `timeout`, a server that accepts the connection but never answers leaves the hook `Pending` indefinitely.
 - **Cached responses skip the network entirely** and resolve on the next microtask.
+- **Superseded or unmounted requests reject with `ApiAbortError`** and never reach `onError`.
+- **Retry budgets are per request**, so a new `trigger()` starts with a fresh `retry` allowance.
 
 Full API reference, including caveats and type definitions: [`docs/api-reference.md`](https://github.com/asxasdfghjkl/react-api-hook-proj/blob/master/react-use-api/docs/api-reference.md).
 

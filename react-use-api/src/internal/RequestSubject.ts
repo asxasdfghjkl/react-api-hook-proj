@@ -4,21 +4,30 @@ type Subscriber<TData> = {
 };
 
 export class RequestSubject<TData> {
+	#subscriptions: Subscriber<TData>[] = [];
+
+	constructor(private abortController: AbortController) {}
+
 	get subscriptions() {
 		return this.#subscriptions.length;
 	}
 
-	constructor(private abortController: AbortController) {}
-
-	#subscriptions: Subscriber<TData>[] = [];
-
-	subscribe(onNext: Subscriber<TData>['onNext'], onError?: Subscriber<TData>['onError']) {
+	subscribe(
+		onNext: Subscriber<TData>['onNext'],
+		onError?: Subscriber<TData>['onError']
+	) {
 		const subscriber: Subscriber<TData> = { onNext, onError };
 		this.#subscriptions.push(subscriber);
+		let active = true;
 
 		return () => {
+			if (!active) return;
+			active = false;
+
 			const index = this.#subscriptions.indexOf(subscriber);
+			if (index === -1) return;
 			this.#subscriptions.splice(index, 1);
+
 			if (this.#subscriptions.length === 0) {
 				this.abortController.abort();
 			}
@@ -26,22 +35,27 @@ export class RequestSubject<TData> {
 	}
 
 	next(data: TData) {
-		for (const sub of this.#subscriptions) {
+		for (const sub of [...this.#subscriptions]) {
 			try {
 				sub.onNext(data);
 			} catch (ex) {
-				if (sub.onError) {
-					sub.onError(ex);
-				} else {
-					throw ex;
-				}
+				this.#notifyError(sub, ex);
 			}
 		}
 	}
 
 	error(reason?: any) {
-		for (const sub of this.#subscriptions) {
-			sub.onError?.(reason);
+		for (const sub of [...this.#subscriptions]) {
+			this.#notifyError(sub, reason);
+		}
+	}
+
+	#notifyError(sub: Subscriber<TData>, reason?: any) {
+		if (!sub.onError) return;
+		try {
+			sub.onError(reason);
+		} catch {
+			// A failing subscriber must not break delivery to the others.
 		}
 	}
 }

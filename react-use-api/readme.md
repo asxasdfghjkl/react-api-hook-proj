@@ -105,6 +105,7 @@ const [data, loadingState, trigger] = useApi<TPayload, TData>(options);
 | `debounce` | `number` | — | Milliseconds to delay `trigger()`. Repeated calls reset the timer. |
 | `timeout` | `number` | Axios default (`0`, no timeout) | Axios timeout in milliseconds. Overridden by `requestConfig.timeout`, overrides `UseApiConfig.timeout`. |
 | `retry` | `number` | `0` | Extra attempts after a failed request, counted per request. |
+| `retryDelay` | `number` | `0` | Milliseconds to wait before each retry attempt. |
 | `retryOn` | `(info, error) => boolean` | `defaultRetryOn` | Decide whether a failure is retried. Replaces the default policy. |
 | `suspense` | `boolean` | `false` | While `Pending`, throw the request promise so a `<Suspense>` boundary renders the fallback. |
 | `onBeforeRequest` | `(config: AxiosRequestConfig) => AxiosRequestConfig` | — | Last-chance mutation of the Axios config, after the provider's own `onBeforeRequest`. |
@@ -117,7 +118,7 @@ const [data, loadingState, trigger] = useApi<TPayload, TData>(options);
 | --- | --- | --- |
 | `params` | `Record<string, any>` | Values for `{placeholders}` in `url`. |
 | `query` | `Record<string, any>` | Query string. Merged over `requestConfig.params`. |
-| `body` | `Record<string, any>` | Request body (`data` in Axios terms). |
+| `body` | `unknown` | Request body (`data` in Axios terms): plain object, string, `FormData`, … |
 | `requestConfig` | `AxiosRequestConfig` | Per-call Axios config (headers, `params`, `timeout`, …). Overrides hook/provider values. |
 | `api.cacheKey` | `string \| boolean` | Per-call override of the hook's `cacheKey`. |
 | `api.parallelKey` | `string \| boolean` | Per-call override of the hook's `parallelKey`. |
@@ -133,6 +134,16 @@ const [data, loadingState, trigger] = useApi<TPayload, TData>(options);
 | `timeout` | `number` | Default Axios timeout for every hook in the tree. |
 | `onBeforeRequest` | `(config) => config` | Global mutation, e.g. adding headers. |
 | `onResponse` | `(response) => boolean \| Promise<boolean>` | Return `false` to drop a response; the request then fails with reason `filtered`. |
+
+`UseApiProvider` is optional: without it hooks use an empty config and the global default store, so only absolute URLs work. The provider also accepts a `store` prop (`ApiStore`) to scope the cache:
+
+```tsx
+const store = new ApiStore(50);
+
+<UseApiProvider config={{ baseUrl: '/api' }} store={store}>
+	{children}
+</UseApiProvider>;
+```
 
 ## Recipes
 
@@ -162,9 +173,29 @@ Clear it globally, or per key:
 ```ts
 import { clearApiCache } from '@asxasdfghjkl/react-use-api';
 
-clearApiCache();          // drop everything
+clearApiCache();          // drop everything in the default store
 clearApiCache('/users/1') // drop one entry (the resolved cache key)
 ```
+
+Inside a component, `useApiCache` targets the nearest provider's store and can also read entries:
+
+```tsx
+import { useApiCache } from '@asxasdfghjkl/react-use-api';
+
+function ClearCacheButton() {
+	const cache = useApiCache();
+
+	return (
+		<button type="button" onClick={() => cache.clear()}>
+			Clear cache
+		</button>
+	);
+}
+```
+
+The handle is imperative: `cache.size` / `cache.keys()` read the store at call time and do not subscribe the component to cache changes.
+
+`cache.get('/users/1')` returns the cached `AxiosResponse`; `cache.getData<User>('/users/1')` returns its body. Without a provider, `useApiCache` and `clearApiCache` both operate on the global default store.
 
 ### Deduplicate concurrent requests
 
@@ -274,7 +305,7 @@ useApi<ApiProduct, Product>({
 ## Architecture notes
 
 - **No request on mount.** Requests are fired only by `trigger()`. There is deliberately no `immediate`/`autoFetch` option.
-- **Cache and dedupe state are module-global**, shared by every hook instance in the app. Auto keys derive from method + URL + query + body; a query-less `GET` still uses the plain URL. The cache is capped at 100 entries with FIFO eviction.
+- **Cache and dedupe state live in an `ApiStore`.** The default store is module-global and shared by every hook in the app; pass `store` to `UseApiProvider` to isolate. Auto keys derive from method + URL + query + body; a query-less `GET` still uses the plain URL. The cache is capped at 100 entries with LRU eviction.
 - **`onResponse` returning `false` fails the request** with reason `filtered`: `loadingState` becomes `Error` and the trigger promise rejects with `ApiResponseFilteredError`.
 - **No timeout by default.** Without `timeout`, a server that accepts the connection but never answers leaves the hook `Pending` indefinitely.
 - **Cached responses skip the network entirely** and resolve on the next microtask.

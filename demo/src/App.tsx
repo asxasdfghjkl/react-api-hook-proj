@@ -6,7 +6,7 @@ function App() {
 		initialValue: [],
 		parallelKey: '1',
 	});
-	const [products1, loadingProducts1, loadProducts1] = useApi({
+	const [products1, , loadProducts1] = useApi({
 		url: '/products/{id}',
 		initialValue: [],
 		parallelKey: true,
@@ -19,6 +19,7 @@ function App() {
 	return (
 		<div>
 			<button
+				type="button"
 				onClick={async () => {
 					const data = await loadProducts({ api: { cacheKey: false }, params: { id: 1 } });
 					console.log(data);

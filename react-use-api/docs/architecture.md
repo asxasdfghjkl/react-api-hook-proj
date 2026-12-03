@@ -24,7 +24,6 @@ src/
 │  ├─ ApiRequestParams.ts   trigger 參數
 │  ├─ ApiTrigger.ts         trigger 型別
 │  ├─ HttpMethod.ts         'get' | 'post' | ...
-│  ├─ KeyValueObject.ts
 │  ├─ UseApiConfig.ts       Provider 設定
 │  └─ UseApiParams.ts       hook 選項
 └─ utilities/

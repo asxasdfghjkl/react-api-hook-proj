@@ -1,11 +1,10 @@
 import { AxiosRequestConfig } from 'axios';
 import { HttpMethod } from './HttpMethod';
-import { KeyValueObject } from './KeyValueObject';
 export type ApiRequestParams = {
-    params?: KeyValueObject;
-    query?: KeyValueObject;
-    body?: KeyValueObject;
-    extra?: KeyValueObject;
+    params?: Record<string, any>;
+    query?: Record<string, any>;
+    body?: Record<string, any>;
+    extra?: Record<string, any>;
     requestConfig?: AxiosRequestConfig;
     api?: {
         cacheKey?: string | boolean;

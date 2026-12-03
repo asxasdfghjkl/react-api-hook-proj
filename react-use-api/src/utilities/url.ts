@@ -1,5 +1,3 @@
-import type { KeyValueObject } from '../types/KeyValueObject';
-
 export function joinUrl(...urlSagments: string[]) {
 	const slashRegex = /^\/|\/$/g;
 	const sagments = urlSagments.map(sagment => sagment.replace(slashRegex, ''));
@@ -11,7 +9,7 @@ const absoluteUrlRegex = /^([a-zA-Z]+:)?\/\//;
 export function resolveUrl(
 	baseUrl: string | undefined | null,
 	url: string,
-	routeParams?: KeyValueObject
+	routeParams?: Record<string, any>
 ) {
 	let apiUrl = url;
 	if (routeParams) {
@@ -19,7 +17,7 @@ export function resolveUrl(
 			apiUrl = apiUrl.replaceAll(`{${paramKey}}`, routeParams[paramKey]);
 		}
 	}
-	if (!!baseUrl && !absoluteUrlRegex.test(apiUrl)) {
+	if (baseUrl && !absoluteUrlRegex.test(apiUrl)) {
 		apiUrl = joinUrl(baseUrl, apiUrl);
 	}
 	return apiUrl;

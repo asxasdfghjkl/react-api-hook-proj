@@ -1,5 +1,3 @@
-import type { KeyValueObject } from '../types/KeyValueObject';
-
 /**
  * Deterministic JSON serialization: object keys are sorted, array order is kept.
  */
@@ -17,7 +15,7 @@ export function stableStringify(value: unknown): string {
 		.join(',')}}`;
 }
 
-export function hasEntries(value?: KeyValueObject) {
+export function hasEntries(value?: Record<string, any>) {
 	return !!value && Object.keys(value).length > 0;
 }
 
@@ -32,8 +30,8 @@ export function resolveKey(
 	key: string | boolean | undefined,
 	requestUrl: string,
 	method: string | undefined,
-	query?: KeyValueObject,
-	body?: KeyValueObject
+	query?: Record<string, any>,
+	body?: Record<string, any>
 ): string | null {
 	if (typeof key === 'string') {
 		return key;

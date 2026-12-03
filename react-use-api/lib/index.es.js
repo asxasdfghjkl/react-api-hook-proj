@@ -1,43 +1,31 @@
 import e from "axios";
 import t, * as n from "react";
-// src/internal/cache.ts
-var r = 100, i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map();
-function o(e) {
-	e ? i.delete(e) : i.clear();
-}
-function s(e, t) {
-	for (i.delete(e), i.set(e, t); i.size > r;) {
-		let e = i.keys().next().value;
-		if (e === void 0) break;
-		i.delete(e);
-	}
-}
 // src/ApiError.ts
-var c = class extends Error {
+var r = class extends Error {
 	code = "ERR_CANCELED";
 	__CANCEL__ = !0;
 	constructor(e = "Request aborted") {
 		super(e), this.name = "ApiAbortError";
 	}
-}, l = class extends Error {
+}, i = class extends Error {
 	statusCode;
 	constructor(e) {
 		super("Response was rejected by onResponse"), this.statusCode = e, this.name = "ApiResponseFilteredError";
 	}
-}, u = class extends Error {
+}, a = class extends Error {
 	cause;
 	constructor(e) {
 		super("A request handler threw", { cause: e instanceof Error ? e : void 0 }), this.cause = e, this.name = "ApiHandlingError";
 	}
 };
 // src/ErrorReason.ts
-function d(t) {
-	if (t instanceof l) return {
+function o(t) {
+	if (t instanceof i) return {
 		reason: "filtered",
 		statusCode: t.statusCode
 	};
-	if (t instanceof c || e.isCancel(t)) return { reason: "canceled" };
-	if (t instanceof u) return { reason: "handling" };
+	if (t instanceof r || e.isCancel(t)) return { reason: "canceled" };
+	if (t instanceof a) return { reason: "handling" };
 	if (e.isAxiosError(t)) {
 		if (t.code === "ERR_CANCELED") return { reason: "canceled" };
 		if (t.code === "ECONNABORTED" || t.code === "ETIMEDOUT") return { reason: "timeout" };
@@ -48,6 +36,18 @@ function d(t) {
 		} : { reason: "network" };
 	}
 	return { reason: "unexpected" };
+}
+// src/internal/cache.ts
+var s = 100, c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map();
+function u(e) {
+	e ? c.delete(e) : c.clear();
+}
+function d(e, t) {
+	for (c.delete(e), c.set(e, t); c.size > s;) {
+		let e = c.keys().next().value;
+		if (e === void 0) break;
+		c.delete(e);
+	}
 }
 // src/LoadingState.ts
 var f = /* @__PURE__ */ function(e) {
@@ -61,7 +61,7 @@ function h(e) {
 	try {
 		return e();
 	} catch (e) {
-		throw new u(e);
+		throw new a(e);
 	}
 }
 // src/internal/http.ts
@@ -70,7 +70,7 @@ async function g(t, n, r, i) {
 	for (;;) try {
 		return await i(await e(t));
 	} catch (e) {
-		let t = d(e);
+		let t = o(e);
 		if (!m(a, n, t, e, r)) throw e;
 		a += 1;
 	}
@@ -81,9 +81,9 @@ async function _(e, t) {
 	try {
 		n = await t.onResponse(e);
 	} catch (e) {
-		throw new u(e);
+		throw new a(e);
 	}
-	if (!n) throw new l(e.status);
+	if (!n) throw new i(e.status);
 	return e;
 }
 function v(e, t, n, r, i, a) {
@@ -100,10 +100,14 @@ function v(e, t, n, r, i, a) {
 	};
 	a.accessToken && (o.headers = {
 		...o.headers,
-		Authorization: "Bearer " + a.accessToken
-	}), typeof a.onBeforeRequest == "function" && (o = h(() => a.onBeforeRequest(o))), typeof n.onBeforeRequest == "function" && (o = h(() => n.onBeforeRequest(o)));
-	let s = t.requestConfig?.timeout ?? n.timeout ?? a.timeout;
-	return typeof s == "number" && s > 0 && (o.timeout = s), o;
+		Authorization: `Bearer ${a.accessToken}`
+	});
+	let s = a.onBeforeRequest;
+	typeof s == "function" && (o = h(() => s(o)));
+	let c = n.onBeforeRequest;
+	typeof c == "function" && (o = h(() => c(o)));
+	let l = t.requestConfig?.timeout ?? n.timeout ?? a.timeout;
+	return typeof l == "number" && l > 0 && (o.timeout = l), o;
 }
 // src/internal/makePromise.ts
 function y() {
@@ -194,68 +198,68 @@ function D(e, t, n) {
 }
 // src/useApi.ts
 function O(e) {
-	let n = t.useContext(x), [r, l] = t.useState(e.initialValue), [m, S] = t.useState(f.NotInit), [C, T] = t.useState({ id: 0 }), E = t.useRef(0), O = t.useRef(null), A = t.useRef(void 0), j = t.useRef(e);
+	let n = t.useContext(x), [i, s] = t.useState(e.initialValue), [m, S] = t.useState(f.NotInit), [C, T] = t.useState({ id: 0 }), E = t.useRef(0), O = t.useRef(null), A = t.useRef(void 0), j = t.useRef(e);
 	t.useEffect(() => {
 		j.current = e;
 	});
 	let M = t.useCallback((e) => {
 		A.current !== void 0 && (clearTimeout(A.current), A.current = void 0);
 		let t = O.current;
-		t && !t.deferred.settled && t.deferred.reject(new c());
+		t && !t.deferred.settled && t.deferred.reject(new r());
 		let n = y();
 		n.promise.catch(k);
-		let r = ++E.current;
+		let i = ++E.current;
 		O.current = {
-			id: r,
+			id: i,
 			deferred: n
 		};
-		let i = () => (T({
-			id: r,
+		let a = () => (T({
+			id: i,
 			params: e
-		}), n.promise), a = j.current.debounce;
-		return typeof a == "number" ? (A.current = setTimeout(() => {
-			A.current = void 0, i();
-		}, a), n.promise) : i();
+		}), n.promise), o = j.current.debounce;
+		return typeof o == "number" ? (A.current = setTimeout(() => {
+			A.current = void 0, a();
+		}, o), n.promise) : a();
 	}, []);
 	if (t.useEffect(() => () => {
 		A.current !== void 0 && (clearTimeout(A.current), A.current = void 0);
 		let e = O.current;
-		e && !e.deferred.settled && e.deferred.reject(new c());
+		e && !e.deferred.settled && e.deferred.reject(new r());
 	}, []), t.useEffect(() => {
 		if (C.id === 0) return;
 		let e = O.current;
 		if (!e || e.id !== C.id) return;
-		let t = j.current, r = e.deferred, m = C.params ?? {}, y = m.api?.method ?? t.method, x = D(n.baseUrl, t.url, m.params), T = w(m.api?.cacheKey === void 0 ? t.cacheKey : m.api.cacheKey, x, y, m.query, m.body), E = w(m.api?.parallelKey === void 0 ? t.parallelKey : m.api.parallelKey, x, y, m.query, m.body), k = (e) => {
-			if (r.settled) return;
-			let n = d(e);
+		let t = j.current, i = e.deferred, m = C.params ?? {}, y = m.api?.method ?? t.method, x = D(n.baseUrl, t.url, m.params), T = w(m.api?.cacheKey === void 0 ? t.cacheKey : m.api.cacheKey, x, y, m.query, m.body), E = w(m.api?.parallelKey === void 0 ? t.parallelKey : m.api.parallelKey, x, y, m.query, m.body), k = (e) => {
+			if (i.settled) return;
+			let n = o(e);
 			S(f.Error);
 			try {
-				t.onError?.(e, l, n);
+				t.onError?.(e, s, n);
 			} catch (e) {
-				r.reject(new u(e));
+				i.reject(new a(e));
 				return;
 			}
-			r.reject(e);
+			i.reject(e);
 		}, A = (e) => {
-			if (r.settled) return;
-			let n;
+			if (i.settled) return;
+			let n = t.onSuccess, r;
 			try {
-				n = t.onSuccess ? h(() => t.onSuccess(e.data, e, m)) : e.data;
+				r = n ? h(() => n(e.data, e, m)) : e.data;
 			} catch (e) {
 				k(e);
 				return;
 			}
-			l(n), S(f.Loaded), r.resolve(n);
+			s(r), S(f.Loaded), i.resolve(r);
 		}, M = m.api?.clearCache;
-		if (typeof M == "string" && M && o(M), T !== null) {
-			let e = i.get(T);
+		if (typeof M == "string" && M && u(M), T !== null) {
+			let e = c.get(T);
 			if (e) {
 				A(e);
 				return;
 			}
 		}
 		S(f.Pending);
-		let N = E === null ? void 0 : a.get(E);
+		let N = E === null ? void 0 : l.get(E);
 		if (!N) {
 			let e = new AbortController(), r;
 			try {
@@ -265,30 +269,27 @@ function O(e) {
 				return;
 			}
 			let i = new b(e);
-			N = i, E !== null && a.set(E, i);
-			let o = Math.max(0, Number(t.retry) || 0), c = t.retryOn ?? p;
-			g(r, o, c, (e) => _(e, n)).then((e) => {
-				T !== null && s(T, e), i.next(e);
+			N = i, E !== null && l.set(E, i);
+			let a = Math.max(0, Number(t.retry) || 0), o = t.retryOn ?? p;
+			g(r, a, o, (e) => _(e, n)).then((e) => {
+				T !== null && d(T, e), i.next(e);
 			}).catch((e) => i.error(e)).finally(() => {
-				E !== null && a.get(E) === i && a.delete(E);
+				E !== null && l.get(E) === i && l.delete(E);
 			});
 		}
 		let P = N.subscribe(A, k);
 		return () => {
-			P(), N.subscriptions === 0 && E !== null && a.get(E) === N && a.delete(E), r.settled || r.reject(new c());
+			P(), N.subscriptions === 0 && E !== null && l.get(E) === N && l.delete(E), i.settled || i.reject(new r());
 		};
 	}, [C.id]), e.suspense && m === f.Pending) {
 		let e = O.current;
 		if (e) throw e.deferred.promise;
 	}
 	return [
-		r,
+		i,
 		m,
 		M
 	];
 }
-var k = () => void 0, A = ({ config: e, children: t }) => /* @__PURE__ */ n.createElement(x.Provider, {
-	value: e,
-	children: t
-});
-export { c as ApiAbortError, u as ApiHandlingError, l as ApiResponseFilteredError, f as LoadingState, x as UseApiContext, A as UseApiProvider, o as clearApiCache, p as defaultRetryOn, d as getErrorReason, O as useApi };
+var k = () => void 0, A = ({ config: e, children: t }) => /* @__PURE__ */ n.createElement(x.Provider, { value: e }, t);
+export { r as ApiAbortError, a as ApiHandlingError, i as ApiResponseFilteredError, f as LoadingState, x as UseApiContext, A as UseApiProvider, u as clearApiCache, p as defaultRetryOn, o as getErrorReason, O as useApi };

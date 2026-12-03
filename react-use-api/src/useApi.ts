@@ -1,4 +1,4 @@
-import type { AxiosResponse } from 'axios';
+import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import React from 'react';
 import { ApiAbortError, ApiHandlingError } from './ApiError';
 import { getErrorReason } from './ErrorReason';
@@ -154,11 +154,12 @@ export function useApi<TPayload = any, TData = TPayload>(
 		const deliver = (response: AxiosResponse<any>) => {
 			if (deferred.settled) return;
 
+			const onSuccess = p.onSuccess;
 			let value: TData;
 			try {
-				value = p.onSuccess
+				value = onSuccess
 					? callHandler(() =>
-							p.onSuccess!(response.data, response, apiParams)
+							onSuccess(response.data, response, apiParams)
 					  )
 					: (response.data as TData);
 			} catch (error) {
@@ -193,7 +194,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 		if (!subject) {
 			const abortController = new AbortController();
 
-			let axiosRequest;
+			let axiosRequest: AxiosRequestConfig;
 			try {
 				axiosRequest = buildRequestConfig(
 					abortController,

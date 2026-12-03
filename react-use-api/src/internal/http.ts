@@ -1,8 +1,8 @@
-import axios from 'axios';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios from 'axios';
 import { ApiHandlingError, ApiResponseFilteredError } from '../ApiError';
-import { getErrorReason } from '../ErrorReason';
 import type { RetryOn } from '../ErrorReason';
+import { getErrorReason } from '../ErrorReason';
 import { shouldRetry } from '../retry';
 import type { ApiRequestParams } from '../types/ApiRequestParams';
 import type { UseApiConfig } from '../types/UseApiConfig';
@@ -64,23 +64,23 @@ export function buildRequestConfig(
 		params: { ...apiParams.query, ...apiParams.requestConfig?.params },
 		method,
 		data: apiParams.body,
-		signal: abortController.signal,
+		signal: abortController.signal
 	};
 
 	if (config.accessToken) {
 		axiosRequest.headers = {
 			...axiosRequest.headers,
-			Authorization: 'Bearer ' + config.accessToken,
+			Authorization: `Bearer ${config.accessToken}`
 		};
 	}
 
-	if (typeof config.onBeforeRequest === 'function') {
-		axiosRequest = callHandler(() =>
-			config.onBeforeRequest!(axiosRequest)
-		);
+	const onBeforeRequest = config.onBeforeRequest;
+	if (typeof onBeforeRequest === 'function') {
+		axiosRequest = callHandler(() => onBeforeRequest(axiosRequest));
 	}
-	if (typeof params.onBeforeRequest === 'function') {
-		axiosRequest = callHandler(() => params.onBeforeRequest!(axiosRequest));
+	const paramsOnBeforeRequest = params.onBeforeRequest;
+	if (typeof paramsOnBeforeRequest === 'function') {
+		axiosRequest = callHandler(() => paramsOnBeforeRequest(axiosRequest));
 	}
 
 	const timeout =

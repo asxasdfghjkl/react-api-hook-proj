@@ -1,6 +1,10 @@
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import axios from 'axios';
-import { ApiHandlingError, ApiResponseFilteredError } from '../ApiError';
+import {
+	ApiAbortError,
+	ApiHandlingError,
+	ApiResponseFilteredError,
+} from '../ApiError';
 import type { RetryOn } from '../ErrorReason';
 import { getErrorReason } from '../ErrorReason';
 import { shouldRetry } from '../retry';
@@ -13,6 +17,7 @@ export async function sendRequest(
 	axiosRequest: AxiosRequestConfig,
 	retry: number,
 	retryOn: RetryOn,
+	retryDelay: number,
 	onResponse: (response: AxiosResponse<any>) => Promise<AxiosResponse<any>>,
 ): Promise<AxiosResponse<any>> {
 	let attempt = 0;
@@ -26,8 +31,34 @@ export async function sendRequest(
 				throw error;
 			}
 			attempt += 1;
+			await delay(retryDelay, axiosRequest.signal);
 		}
 	}
+}
+
+function delay(ms: number, signal?: AxiosRequestConfig['signal']) {
+	if (signal?.aborted) {
+		return Promise.reject(new ApiAbortError());
+	}
+	if (!ms || ms <= 0) {
+		return Promise.resolve();
+	}
+
+	return new Promise<void>((resolve, reject) => {
+		let timer: ReturnType<typeof setTimeout>;
+
+		const onAbort = () => {
+			clearTimeout(timer);
+			reject(new ApiAbortError());
+		};
+
+		timer = setTimeout(() => {
+			signal?.removeEventListener?.('abort', onAbort);
+			resolve();
+		}, ms);
+
+		signal?.addEventListener?.('abort', onAbort, { once: true });
+	});
 }
 
 export async function filterResponse(

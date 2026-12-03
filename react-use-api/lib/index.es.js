@@ -65,17 +65,27 @@ function h(e) {
 	}
 }
 // src/internal/http.ts
-async function g(t, n, r, i) {
-	let a = 0;
+async function g(t, n, r, i, a) {
+	let s = 0;
 	for (;;) try {
-		return await i(await e(t));
+		return await a(await e(t));
 	} catch (e) {
-		let t = o(e);
-		if (!m(a, n, t, e, r)) throw e;
-		a += 1;
+		let a = o(e);
+		if (!m(s, n, a, e, r)) throw e;
+		s += 1, await _(i, t.signal);
 	}
 }
-async function _(e, t) {
+function _(e, t) {
+	return t?.aborted ? Promise.reject(new r()) : !e || e <= 0 ? Promise.resolve() : new Promise((n, i) => {
+		let a, o = () => {
+			clearTimeout(a), i(new r());
+		};
+		a = setTimeout(() => {
+			t?.removeEventListener?.("abort", o), n();
+		}, e), t?.addEventListener?.("abort", o, { once: !0 });
+	});
+}
+async function v(e, t) {
 	if (typeof t.onResponse != "function") return e;
 	let n;
 	try {
@@ -86,7 +96,7 @@ async function _(e, t) {
 	if (!n) throw new i(e.status);
 	return e;
 }
-function v(e, t, n, r, i, a) {
+function y(e, t, n, r, i, a) {
 	let o = {
 		...t.requestConfig,
 		url: r,
@@ -110,7 +120,7 @@ function v(e, t, n, r, i, a) {
 	return typeof l == "number" && l > 0 && (o.timeout = l), o;
 }
 // src/internal/makePromise.ts
-function y() {
+function b() {
 	let e, t, n = !1;
 	return {
 		promise: new Promise((n, r) => {
@@ -128,7 +138,7 @@ function y() {
 	};
 }
 // src/internal/RequestSubject.ts
-var b = class {
+var x = class {
 	abortController;
 	#e = [];
 	constructor(e) {
@@ -166,73 +176,93 @@ var b = class {
 			e.onError(t);
 		} catch {}
 	}
-}, x = t.createContext({});
+}, S = t.createContext({});
 // src/utilities/cacheKey.ts
-function S(e) {
-	if (typeof e != "object" || !e) return JSON.stringify(e) ?? "undefined";
-	if (Array.isArray(e)) return `[${e.map(S).join(",")}]`;
-	let t = e;
-	return `{${Object.keys(t).sort().map((e) => `${JSON.stringify(e)}:${S(t[e])}`).join(",")}}`;
-}
 function C(e) {
-	return !!e && Object.keys(e).length > 0;
+	let t = Object.getPrototypeOf(e);
+	return t === Object.prototype || t === null;
 }
-function w(e, t, n, r, i) {
+function w(e) {
+	return typeof e != "object" || !e ? typeof e != "function" : e instanceof Date || Array.isArray(e) || C(e);
+}
+function T(e) {
+	return e == null ? !1 : typeof e == "string" ? e.length > 0 : C(e) ? Object.keys(e).length > 0 : !Array.isArray(e) || e.length > 0;
+}
+function E(e) {
+	if (typeof e != "object" || !e) return JSON.stringify(e) ?? "undefined";
+	if (e instanceof Date) return JSON.stringify(e.toISOString());
+	if (Array.isArray(e)) return `[${e.map(E).join(",")}]`;
+	if (!C(e)) {
+		try {
+			let t = JSON.stringify(e);
+			if (t !== void 0) return t;
+		} catch {}
+		return String(e);
+	}
+	let t = e;
+	return `{${Object.keys(t).sort().map((e) => `${JSON.stringify(e)}:${E(t[e])}`).join(",")}}`;
+}
+function D(e, t, n, r, i) {
 	if (typeof e == "string") return e;
 	if (e !== !0) return null;
-	let a = (n ?? "get").toLowerCase(), o = C(r), s = C(i);
+	let a = (n ?? "get").toLowerCase(), o = T(r), s = T(i);
+	if (r != null && !w(r) || i != null && !w(i)) return null;
 	if (a === "get" && !o && !s) return t;
-	let c = `${a} ${t}`;
-	return o && (c += `?${S(r)}`), s && (c += ` ${S(i)}`), c;
+	try {
+		let e = `${a} ${t}`;
+		return o && (e += `?${E(r)}`), s && (e += ` ${E(i)}`), e;
+	} catch {
+		return null;
+	}
 }
 // src/utilities/url.ts
-function T(...e) {
+function O(...e) {
 	let t = /^\/|\/$/g;
 	return e.map((e) => e.replace(t, "")).join("/");
 }
-var E = /^([a-zA-Z]+:)?\/\//;
-function D(e, t, n) {
+var k = /^([a-zA-Z]+:)?\/\//;
+function A(e, t, n) {
 	let r = t;
 	if (n) for (let e in n) r = r.replaceAll(`{${e}}`, n[e]);
-	return e && !E.test(r) && (r = T(e, r)), r;
+	return e && !k.test(r) && (r = O(e, r)), r;
 }
 // src/useApi.ts
-function O(e) {
-	let n = t.useContext(x), [i, s] = t.useState(e.initialValue), [m, S] = t.useState(f.NotInit), [C, T] = t.useState({ id: 0 }), E = t.useRef(0), O = t.useRef(null), A = t.useRef(void 0), j = t.useRef(e);
+function j(e) {
+	let n = t.useContext(S), [i, s] = t.useState(e.initialValue), [m, _] = t.useState(f.NotInit), [C, w] = t.useState({ id: 0 }), T = t.useRef(0), E = t.useRef(null), O = t.useRef(void 0), k = t.useRef(e);
 	t.useEffect(() => {
-		j.current = e;
+		k.current = e;
 	});
-	let M = t.useCallback((e) => {
-		A.current !== void 0 && (clearTimeout(A.current), A.current = void 0);
-		let t = O.current;
+	let j = t.useCallback((e) => {
+		O.current !== void 0 && (clearTimeout(O.current), O.current = void 0);
+		let t = E.current;
 		t && !t.deferred.settled && t.deferred.reject(new r());
-		let n = y();
-		n.promise.catch(k);
-		let i = ++E.current;
-		O.current = {
+		let n = b();
+		n.promise.catch(M);
+		let i = ++T.current;
+		E.current = {
 			id: i,
 			deferred: n
 		};
-		let a = () => (T({
+		let a = () => (w({
 			id: i,
 			params: e
-		}), n.promise), o = j.current.debounce;
-		return typeof o == "number" ? (A.current = setTimeout(() => {
-			A.current = void 0, a();
+		}), n.promise), o = k.current.debounce;
+		return typeof o == "number" ? (O.current = setTimeout(() => {
+			O.current = void 0, a();
 		}, o), n.promise) : a();
 	}, []);
 	if (t.useEffect(() => () => {
-		A.current !== void 0 && (clearTimeout(A.current), A.current = void 0);
-		let e = O.current;
+		O.current !== void 0 && (clearTimeout(O.current), O.current = void 0);
+		let e = E.current;
 		e && !e.deferred.settled && e.deferred.reject(new r());
 	}, []), t.useEffect(() => {
 		if (C.id === 0) return;
-		let e = O.current;
+		let e = E.current;
 		if (!e || e.id !== C.id) return;
-		let t = j.current, i = e.deferred, m = C.params ?? {}, y = m.api?.method ?? t.method, x = D(n.baseUrl, t.url, m.params), T = w(m.api?.cacheKey === void 0 ? t.cacheKey : m.api.cacheKey, x, y, m.query, m.body), E = w(m.api?.parallelKey === void 0 ? t.parallelKey : m.api.parallelKey, x, y, m.query, m.body), k = (e) => {
+		let t = k.current, i = e.deferred, m = C.params ?? {}, b = m.api?.method ?? t.method, S = (e) => {
 			if (i.settled) return;
 			let n = o(e);
-			S(f.Error);
+			_(f.Error);
 			try {
 				t.onError?.(e, s, n);
 			} catch (e) {
@@ -240,56 +270,63 @@ function O(e) {
 				return;
 			}
 			i.reject(e);
-		}, A = (e) => {
+		}, w = (e) => {
 			if (i.settled) return;
 			let n = t.onSuccess, r;
 			try {
 				r = n ? h(() => n(e.data, e, m)) : e.data;
 			} catch (e) {
-				k(e);
+				S(e);
 				return;
 			}
-			s(r), S(f.Loaded), i.resolve(r);
-		}, M = m.api?.clearCache;
-		if (typeof M == "string" && M && u(M), T !== null) {
-			let e = c.get(T);
+			s(r), _(f.Loaded), i.resolve(r);
+		}, T, O, j;
+		try {
+			T = A(n.baseUrl, t.url, m.params), O = D(m.api?.cacheKey === void 0 ? t.cacheKey : m.api.cacheKey, T, b, m.query, m.body), j = D(m.api?.parallelKey === void 0 ? t.parallelKey : m.api.parallelKey, T, b, m.query, m.body);
+		} catch (e) {
+			S(e);
+			return;
+		}
+		let M = m.api?.clearCache;
+		if (typeof M == "string" && M && u(M), O !== null) {
+			let e = c.get(O);
 			if (e) {
-				A(e);
+				w(e);
 				return;
 			}
 		}
-		S(f.Pending);
-		let N = E === null ? void 0 : l.get(E);
+		_(f.Pending);
+		let N = j === null ? void 0 : l.get(j);
 		if (!N) {
 			let e = new AbortController(), r;
 			try {
-				r = v(e, m, t, x, y, n);
+				r = y(e, m, t, T, b, n);
 			} catch (e) {
-				k(e);
+				S(e);
 				return;
 			}
-			let i = new b(e);
-			N = i, E !== null && l.set(E, i);
-			let a = Math.max(0, Number(t.retry) || 0), o = t.retryOn ?? p;
-			g(r, a, o, (e) => _(e, n)).then((e) => {
-				T !== null && d(T, e), i.next(e);
+			let i = new x(e);
+			N = i, j !== null && l.set(j, i);
+			let a = Math.max(0, Number(t.retry) || 0), o = Math.max(0, Number(t.retryDelay) || 0), s = t.retryOn ?? p;
+			g(r, a, s, o, (e) => v(e, n)).then((e) => {
+				O !== null && d(O, e), i.next(e);
 			}).catch((e) => i.error(e)).finally(() => {
-				E !== null && l.get(E) === i && l.delete(E);
+				j !== null && l.get(j) === i && l.delete(j);
 			});
 		}
-		let P = N.subscribe(A, k);
+		let P = N.subscribe(w, S);
 		return () => {
-			P(), N.subscriptions === 0 && E !== null && l.get(E) === N && l.delete(E), i.settled || i.reject(new r());
+			P(), N.subscriptions === 0 && j !== null && l.get(j) === N && l.delete(j), i.settled || i.reject(new r());
 		};
 	}, [C.id]), e.suspense && m === f.Pending) {
-		let e = O.current;
+		let e = E.current;
 		if (e) throw e.deferred.promise;
 	}
 	return [
 		i,
 		m,
-		M
+		j
 	];
 }
-var k = () => void 0, A = ({ config: e, children: t }) => /* @__PURE__ */ n.createElement(x.Provider, { value: e }, t);
-export { r as ApiAbortError, a as ApiHandlingError, i as ApiResponseFilteredError, f as LoadingState, x as UseApiContext, A as UseApiProvider, u as clearApiCache, p as defaultRetryOn, o as getErrorReason, O as useApi };
+var M = () => void 0, N = ({ config: e, children: t }) => /* @__PURE__ */ n.createElement(S.Provider, { value: e }, t);
+export { r as ApiAbortError, a as ApiHandlingError, i as ApiResponseFilteredError, f as LoadingState, S as UseApiContext, N as UseApiProvider, u as clearApiCache, p as defaultRetryOn, o as getErrorReason, j as useApi };

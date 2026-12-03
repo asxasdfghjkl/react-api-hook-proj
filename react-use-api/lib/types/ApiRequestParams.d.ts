@@ -3,7 +3,8 @@ import { HttpMethod } from './HttpMethod';
 export type ApiRequestParams = {
     params?: Record<string, any>;
     query?: Record<string, any>;
-    body?: Record<string, any>;
+    /** Axios request body: a plain object, string, FormData, ... */
+    body?: unknown;
     extra?: Record<string, any>;
     requestConfig?: AxiosRequestConfig;
     api?: {

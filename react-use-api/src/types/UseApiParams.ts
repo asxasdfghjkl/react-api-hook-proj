@@ -19,6 +19,8 @@ export type UseApiParams<TPayload, TData> = {
 	timeout?: number;
 
 	retry?: number;
+	/** Delay in milliseconds before each retry attempt. Defaults to `0`. */
+	retryDelay?: number;
 	/** Decides whether a failed attempt is retried. Replaces the default policy. */
 	retryOn?: RetryOn;
 

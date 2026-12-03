@@ -118,26 +118,6 @@ export function useApi<TPayload = any, TData = TPayload>(
 		const apiParams = request.params ?? {};
 		const method = apiParams.api?.method ?? p.method;
 
-		const requestUrl = resolveUrl(config.baseUrl, p.url, apiParams.params);
-		const cacheKey = resolveKey(
-			apiParams.api?.cacheKey !== undefined
-				? apiParams.api.cacheKey
-				: p.cacheKey,
-			requestUrl,
-			method,
-			apiParams.query,
-			apiParams.body,
-		);
-		const parallelKey = resolveKey(
-			apiParams.api?.parallelKey !== undefined
-				? apiParams.api.parallelKey
-				: p.parallelKey,
-			requestUrl,
-			method,
-			apiParams.query,
-			apiParams.body,
-		);
-
 		const fail = (error: unknown) => {
 			if (deferred.settled) return;
 			const info = getErrorReason(error);
@@ -169,6 +149,35 @@ export function useApi<TPayload = any, TData = TPayload>(
 			setLoadingState(LoadingState.Loaded);
 			deferred.resolve(value);
 		};
+
+		let requestUrl: string;
+		let cacheKey: string | null;
+		let parallelKey: string | null;
+
+		try {
+			requestUrl = resolveUrl(config.baseUrl, p.url, apiParams.params);
+			cacheKey = resolveKey(
+				apiParams.api?.cacheKey !== undefined
+					? apiParams.api.cacheKey
+					: p.cacheKey,
+				requestUrl,
+				method,
+				apiParams.query,
+				apiParams.body,
+			);
+			parallelKey = resolveKey(
+				apiParams.api?.parallelKey !== undefined
+					? apiParams.api.parallelKey
+					: p.parallelKey,
+				requestUrl,
+				method,
+				apiParams.query,
+				apiParams.body,
+			);
+		} catch (error) {
+			fail(error);
+			return;
+		}
 
 		const clearCache = apiParams.api?.clearCache;
 		if (typeof clearCache === 'string' && clearCache) {
@@ -214,9 +223,10 @@ export function useApi<TPayload = any, TData = TPayload>(
 			}
 
 			const retry = Math.max(0, Number(p.retry) || 0);
+			const retryDelay = Math.max(0, Number(p.retryDelay) || 0);
 			const retryOn = p.retryOn ?? defaultRetryOn;
 
-			void sendRequest(axiosRequest, retry, retryOn, (response) =>
+			void sendRequest(axiosRequest, retry, retryOn, retryDelay, (response) =>
 				filterResponse(response, config),
 			)
 				.then((response) => {

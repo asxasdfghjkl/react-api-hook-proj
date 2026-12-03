@@ -32,6 +32,13 @@ describe('stableStringify', () => {
 	test('sorts object keys and keeps array order', () => {
 		expect(stableStringify({ b: 2, a: [2, 1] })).toBe('{"a":[2,1],"b":2}');
 	});
+
+	test('keeps Date timestamps', () => {
+		expect(stableStringify(new Date(0))).toBe('"1970-01-01T00:00:00.000Z"');
+		expect(stableStringify({ at: new Date(0) })).not.toBe(
+			stableStringify({ at: new Date(1000) }),
+		);
+	});
 });
 
 describe('resolveKey', () => {
@@ -62,5 +69,21 @@ describe('resolveKey', () => {
 		expect(resolveKey(true, '/users', 'post', undefined, { a: 2 })).not.toBe(
 			resolveKey(true, '/users', 'post', undefined, { a: 1 }),
 		);
+	});
+
+	test('different Dates do not share a key', () => {
+		expect(resolveKey(true, '/events', 'get', { from: new Date(0) })).not.toBe(
+			resolveKey(true, '/events', 'get', { from: new Date(1000) }),
+		);
+	});
+
+	test('unserializable payloads disable the derived key', () => {
+		const circular: Record<string, any> = {};
+		circular.self = circular;
+
+		expect(resolveKey(true, '/x', 'get', circular)).toBeNull();
+		expect(
+			resolveKey(true, '/x', 'post', undefined, new FormData()),
+		).toBeNull();
 	});
 });

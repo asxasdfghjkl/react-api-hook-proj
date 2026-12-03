@@ -19,7 +19,7 @@ export function shouldRetry(
 	retry: number,
 	info: ErrorInfo,
 	error: unknown,
-	retryOn: RetryOn
+	retryOn: RetryOn,
 ) {
 	if (attempt >= retry) {
 		return false;

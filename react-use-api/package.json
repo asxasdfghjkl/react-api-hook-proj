@@ -1,71 +1,71 @@
 {
-  "name": "@asxasdfghjkl/react-use-api",
-  "private": false,
-  "version": "1.4.0",
-  "description": "Typed React hook around Axios with response caching, request deduplication, retry, debounce and Suspense support.",
-  "keywords": [
-    "react",
-    "hook",
-    "hooks",
-    "axios",
-    "api",
-    "rest",
-    "cache",
-    "debounce",
-    "retry",
-    "suspense",
-    "typescript"
-  ],
-  "type": "module",
-  "main": "./lib/index.cjs",
-  "module": "./lib/index.es.js",
-  "types": "./lib/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./lib/index.d.ts",
-      "import": "./lib/index.es.js",
-      "require": "./lib/index.cjs"
-    },
-    "./package.json": "./package.json"
-  },
-  "license": "MIT",
-  "sideEffects": false,
-  "author": "asxasdfghjkl",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/asxasdfghjkl/react-api-hook-proj",
-    "directory": "react-use-api"
-  },
-  "homepage": "https://github.com/asxasdfghjkl/react-api-hook-proj/tree/master/react-use-api#readme",
-  "bugs": {
-    "url": "https://github.com/asxasdfghjkl/react-api-hook-proj/issues"
-  },
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build && bun run test:bundle",
-    "test": "bun test",
-    "test:bundle": "node scripts/check-react-externals.mjs",
-    "preview": "vite preview"
-  },
-  "dependencies": {},
-  "peerDependencies": {
-    "axios": ">=1.21.0",
-    "react": ">=18.0.0",
-    "react-dom": ">=18.0.0"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@typescript/typescript6": "^6.0.2",
-    "@vitejs/plugin-react": "^6.3.0",
-    "axios": "^1.21.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.0",
-    "vite-plugin-dts": "^5.1.2"
-  },
-  "files": [
-    "./lib",
-    "./package.json"
-  ]
+	"name": "@asxasdfghjkl/react-use-api",
+	"private": false,
+	"version": "1.4.0",
+	"description": "Typed React hook around Axios with response caching, request deduplication, retry, debounce and Suspense support.",
+	"keywords": [
+		"react",
+		"hook",
+		"hooks",
+		"axios",
+		"api",
+		"rest",
+		"cache",
+		"debounce",
+		"retry",
+		"suspense",
+		"typescript"
+	],
+	"type": "module",
+	"main": "./lib/index.cjs",
+	"module": "./lib/index.es.js",
+	"types": "./lib/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./lib/index.d.ts",
+			"import": "./lib/index.es.js",
+			"require": "./lib/index.cjs"
+		},
+		"./package.json": "./package.json"
+	},
+	"license": "MIT",
+	"sideEffects": false,
+	"author": "asxasdfghjkl",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/asxasdfghjkl/react-api-hook-proj",
+		"directory": "react-use-api"
+	},
+	"homepage": "https://github.com/asxasdfghjkl/react-api-hook-proj/tree/master/react-use-api#readme",
+	"bugs": {
+		"url": "https://github.com/asxasdfghjkl/react-api-hook-proj/issues"
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc && vite build && bun run test:bundle",
+		"test": "bun test",
+		"test:bundle": "node scripts/check-react-externals.mjs",
+		"preview": "vite preview"
+	},
+	"dependencies": {},
+	"peerDependencies": {
+		"axios": ">=1.21.0",
+		"react": ">=18.0.0",
+		"react-dom": ">=18.0.0"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@typescript/typescript6": "^6.0.2",
+		"@vitejs/plugin-react": "^6.3.0",
+		"axios": "^1.21.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.0",
+		"vite-plugin-dts": "^5.1.2"
+	},
+	"files": [
+		"./lib",
+		"./package.json"
+	]
 }

@@ -10,7 +10,7 @@ declare interface UseApiProviderProps {
 
 export const UseApiProvider: React.FunctionComponent<UseApiProviderProps> = ({
 	config,
-	children
+	children,
 }) => {
 	return (
 		<UseApiContext.Provider value={config}>{children}</UseApiContext.Provider>

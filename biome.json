@@ -9,5 +9,10 @@
 				"noExplicitAny": "off"
 			}
 		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single"
+		}
 	}
 }

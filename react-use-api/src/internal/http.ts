@@ -13,7 +13,7 @@ export async function sendRequest(
 	axiosRequest: AxiosRequestConfig,
 	retry: number,
 	retryOn: RetryOn,
-	onResponse: (response: AxiosResponse<any>) => Promise<AxiosResponse<any>>
+	onResponse: (response: AxiosResponse<any>) => Promise<AxiosResponse<any>>,
 ): Promise<AxiosResponse<any>> {
 	let attempt = 0;
 
@@ -32,7 +32,7 @@ export async function sendRequest(
 
 export async function filterResponse(
 	response: AxiosResponse<any>,
-	config: UseApiConfig
+	config: UseApiConfig,
 ) {
 	if (typeof config.onResponse !== 'function') {
 		return response;
@@ -56,7 +56,7 @@ export function buildRequestConfig(
 	params: UseApiParams<any, any>,
 	requestUrl: string,
 	method: UseApiParams<any, any>['method'],
-	config: UseApiConfig
+	config: UseApiConfig,
 ) {
 	let axiosRequest: AxiosRequestConfig = {
 		...apiParams.requestConfig,
@@ -64,13 +64,13 @@ export function buildRequestConfig(
 		params: { ...apiParams.query, ...apiParams.requestConfig?.params },
 		method,
 		data: apiParams.body,
-		signal: abortController.signal
+		signal: abortController.signal,
 	};
 
 	if (config.accessToken) {
 		axiosRequest.headers = {
 			...axiosRequest.headers,
-			Authorization: `Bearer ${config.accessToken}`
+			Authorization: `Bearer ${config.accessToken}`,
 		};
 	}
 

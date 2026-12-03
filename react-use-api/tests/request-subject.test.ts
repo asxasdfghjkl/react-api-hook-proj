@@ -5,8 +5,8 @@ describe('RequestSubject', () => {
 	test('delivers to every subscriber', () => {
 		const subject = new RequestSubject<number>(new AbortController());
 		const seen: number[] = [];
-		subject.subscribe(value => seen.push(value));
-		subject.subscribe(value => seen.push(value * 10));
+		subject.subscribe((value) => seen.push(value));
+		subject.subscribe((value) => seen.push(value * 10));
 
 		subject.next(2);
 
@@ -33,8 +33,8 @@ describe('RequestSubject', () => {
 		const subject = new RequestSubject<number>(controller);
 		const seen: number[] = [];
 
-		const first = subject.subscribe(value => seen.push(value));
-		subject.subscribe(value => seen.push(value * 10));
+		const first = subject.subscribe((value) => seen.push(value));
+		subject.subscribe((value) => seen.push(value * 10));
 
 		first();
 		first();
@@ -54,7 +54,7 @@ describe('RequestSubject', () => {
 			() => {
 				throw new Error('boom');
 			},
-			error => errors.push(error)
+			(error) => errors.push(error),
 		);
 		subject.subscribe(() => {
 			received += 1;
@@ -74,13 +74,13 @@ describe('RequestSubject', () => {
 			() => {},
 			() => {
 				throw new Error('handler boom');
-			}
+			},
 		);
 		subject.subscribe(
 			() => {},
 			() => {
 				received += 1;
-			}
+			},
 		);
 
 		subject.error(new Error('request failed'));

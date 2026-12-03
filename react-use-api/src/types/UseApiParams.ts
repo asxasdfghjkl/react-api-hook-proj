@@ -22,17 +22,15 @@ export type UseApiParams<TPayload, TData> = {
 	/** Decides whether a failed attempt is retried. Replaces the default policy. */
 	retryOn?: RetryOn;
 
-	onBeforeRequest?: (
-		request: AxiosRequestConfig
-	) => AxiosRequestConfig;
+	onBeforeRequest?: (request: AxiosRequestConfig) => AxiosRequestConfig;
 	onSuccess?: (
 		payload: TPayload,
 		response: AxiosResponse<any>,
-		request: ApiRequestParams
+		request: ApiRequestParams,
 	) => TData;
 	onError?: (
 		error: any,
 		setData: Dispatch<SetStateAction<TData>>,
-		info: ErrorInfo
+		info: ErrorInfo,
 	) => void;
 };

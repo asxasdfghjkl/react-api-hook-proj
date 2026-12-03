@@ -21,7 +21,10 @@ function App() {
 			<button
 				type="button"
 				onClick={async () => {
-					const data = await loadProducts({ api: { cacheKey: false }, params: { id: 1 } });
+					const data = await loadProducts({
+						api: { cacheKey: false },
+						params: { id: 1 },
+					});
 					console.log(data);
 					loadProducts1({ api: { cacheKey: true }, params: { id: 2 } });
 				}}

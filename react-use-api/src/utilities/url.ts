@@ -1,6 +1,8 @@
 export function joinUrl(...urlSagments: string[]) {
 	const slashRegex = /^\/|\/$/g;
-	const sagments = urlSagments.map(sagment => sagment.replace(slashRegex, ''));
+	const sagments = urlSagments.map((sagment) =>
+		sagment.replace(slashRegex, ''),
+	);
 	return sagments.join('/');
 }
 
@@ -9,7 +11,7 @@ const absoluteUrlRegex = /^([a-zA-Z]+:)?\/\//;
 export function resolveUrl(
 	baseUrl: string | undefined | null,
 	url: string,
-	routeParams?: Record<string, any>
+	routeParams?: Record<string, any>,
 ) {
 	let apiUrl = url;
 	if (routeParams) {

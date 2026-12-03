@@ -11,7 +11,7 @@ export function stableStringify(value: unknown): string {
 	const record = value as Record<string, unknown>;
 	const keys = Object.keys(record).sort();
 	return `{${keys
-		.map(key => `${JSON.stringify(key)}:${stableStringify(record[key])}`)
+		.map((key) => `${JSON.stringify(key)}:${stableStringify(record[key])}`)
 		.join(',')}}`;
 }
 
@@ -31,7 +31,7 @@ export function resolveKey(
 	requestUrl: string,
 	method: string | undefined,
 	query?: Record<string, any>,
-	body?: Record<string, any>
+	body?: Record<string, any>,
 ): string | null {
 	if (typeof key === 'string') {
 		return key;

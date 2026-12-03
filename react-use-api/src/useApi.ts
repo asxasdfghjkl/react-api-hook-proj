@@ -32,7 +32,7 @@ type RequestState = {
 };
 
 export function useApi<TPayload = any, TData = TPayload>(
-	params: UseApiParams<TPayload, TData>
+	params: UseApiParams<TPayload, TData>,
 ) {
 	const config = React.useContext(UseApiContext);
 	const [data, setData] = React.useState<TData>(params.initialValue);
@@ -45,7 +45,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 		deferred: Deferred<TData>;
 	} | null>(null);
 	const debounceRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(
-		undefined
+		undefined,
 	);
 	const paramsRef = React.useRef(params);
 
@@ -104,7 +104,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 				current.deferred.reject(new ApiAbortError());
 			}
 		},
-		[]
+		[],
 	);
 
 	React.useEffect(() => {
@@ -126,7 +126,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 			requestUrl,
 			method,
 			apiParams.query,
-			apiParams.body
+			apiParams.body,
 		);
 		const parallelKey = resolveKey(
 			apiParams.api?.parallelKey !== undefined
@@ -135,7 +135,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 			requestUrl,
 			method,
 			apiParams.query,
-			apiParams.body
+			apiParams.body,
 		);
 
 		const fail = (error: unknown) => {
@@ -158,9 +158,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 			let value: TData;
 			try {
 				value = onSuccess
-					? callHandler(() =>
-							onSuccess(response.data, response, apiParams)
-					  )
+					? callHandler(() => onSuccess(response.data, response, apiParams))
 					: (response.data as TData);
 			} catch (error) {
 				fail(error);
@@ -202,16 +200,14 @@ export function useApi<TPayload = any, TData = TPayload>(
 					p,
 					requestUrl,
 					method,
-					config
+					config,
 				);
 			} catch (error) {
 				fail(error);
 				return;
 			}
 
-			const created = new RequestSubject<AxiosResponse<any>>(
-				abortController
-			);
+			const created = new RequestSubject<AxiosResponse<any>>(abortController);
 			subject = created;
 			if (parallelKey !== null) {
 				parallelStore.set(parallelKey, created);
@@ -220,16 +216,16 @@ export function useApi<TPayload = any, TData = TPayload>(
 			const retry = Math.max(0, Number(p.retry) || 0);
 			const retryOn = p.retryOn ?? defaultRetryOn;
 
-			void sendRequest(axiosRequest, retry, retryOn, response =>
-				filterResponse(response, config)
+			void sendRequest(axiosRequest, retry, retryOn, (response) =>
+				filterResponse(response, config),
 			)
-				.then(response => {
+				.then((response) => {
 					if (cacheKey !== null) {
 						writeCache(cacheKey, response);
 					}
 					created.next(response);
 				})
-				.catch(error => created.error(error))
+				.catch((error) => created.error(error))
 				.finally(() => {
 					// Only drop the entry this request owns; the key may already
 					// belong to a newer in-flight request.
@@ -273,7 +269,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 	return [data, loadingState, trigger] as [
 		typeof data,
 		typeof loadingState,
-		ApiTrigger<TData>
+		ApiTrigger<TData>,
 	];
 }
 

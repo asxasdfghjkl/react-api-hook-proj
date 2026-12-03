@@ -5,7 +5,7 @@ import { joinUrl, resolveUrl } from '../src/utilities/url';
 describe('joinUrl', () => {
 	test('joins with exactly one slash', () => {
 		expect(joinUrl('https://api.test/', '/users')).toBe(
-			'https://api.test/users'
+			'https://api.test/users',
 		);
 	});
 });
@@ -13,13 +13,13 @@ describe('joinUrl', () => {
 describe('resolveUrl', () => {
 	test('replaces route params', () => {
 		expect(resolveUrl('https://api.test', '/users/{id}', { id: 7 })).toBe(
-			'https://api.test/users/7'
+			'https://api.test/users/7',
 		);
 	});
 
 	test('leaves absolute urls untouched', () => {
 		expect(resolveUrl('https://api.test', 'https://other.test/x')).toBe(
-			'https://other.test/x'
+			'https://other.test/x',
 		);
 	});
 
@@ -51,16 +51,16 @@ describe('resolveKey', () => {
 
 	test('query is part of the key in a stable order', () => {
 		expect(resolveKey(true, '/users', 'get', { b: 2, a: 1 })).toBe(
-			'get /users?{"a":1,"b":2}'
+			'get /users?{"a":1,"b":2}',
 		);
 	});
 
 	test('method and body are part of the key', () => {
 		expect(resolveKey(true, '/users', 'post', undefined, { a: 1 })).toBe(
-			'post /users {"a":1}'
+			'post /users {"a":1}',
 		);
 		expect(resolveKey(true, '/users', 'post', undefined, { a: 2 })).not.toBe(
-			resolveKey(true, '/users', 'post', undefined, { a: 1 })
+			resolveKey(true, '/users', 'post', undefined, { a: 1 }),
 		);
 	});
 });

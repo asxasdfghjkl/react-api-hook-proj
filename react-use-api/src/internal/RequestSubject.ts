@@ -14,7 +14,7 @@ export class RequestSubject<TData> {
 
 	subscribe(
 		onNext: Subscriber<TData>['onNext'],
-		onError?: Subscriber<TData>['onError']
+		onError?: Subscriber<TData>['onError'],
 	) {
 		const subscriber: Subscriber<TData> = { onNext, onError };
 		this.#subscriptions.push(subscriber);

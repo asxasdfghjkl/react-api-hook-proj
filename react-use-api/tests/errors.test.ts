@@ -19,7 +19,7 @@ function axiosError(code: string, status?: number) {
 					headers: {},
 					config: {},
 					data: null,
-			  } as AxiosResponse);
+				} as AxiosResponse);
 	return new AxiosError('boom', code, undefined, {}, response);
 }
 

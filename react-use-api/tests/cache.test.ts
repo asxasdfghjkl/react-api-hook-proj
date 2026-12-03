@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import type { AxiosResponse } from 'axios';
-import {
-	cacheStore,
-	clearApiCache,
-	writeCache,
-} from '../src/internal/cache';
+import { cacheStore, clearApiCache, writeCache } from '../src/internal/cache';
 
 function response(id: number) {
 	return { data: id } as AxiosResponse;

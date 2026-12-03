@@ -33,8 +33,12 @@ export class ApiStore {
 	}
 
 	write(cacheKey: string, response: AxiosResponse<any>) {
+		// The adapter's request object (XHR / ClientRequest) is not useful after
+		// the fact and would keep listeners alive; everything else is kept.
+		const cached = { ...response };
+		delete cached.request;
 		this.cache.delete(cacheKey);
-		this.cache.set(cacheKey, response);
+		this.cache.set(cacheKey, cached);
 		while (this.cache.size > this.cacheLimit) {
 			const oldest = this.cache.keys().next().value;
 			if (oldest === undefined) break;

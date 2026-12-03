@@ -32,7 +32,8 @@ var r = class extends Error {
 		if (t !== void 0) return this.cache.delete(e), this.cache.set(e, t), t;
 	}
 	write(e, t) {
-		for (this.cache.delete(e), this.cache.set(e, t); this.cache.size > this.cacheLimit;) {
+		let n = { ...t };
+		for (delete n.request, this.cache.delete(e), this.cache.set(e, n); this.cache.size > this.cacheLimit;) {
 			let e = this.cache.keys().next().value;
 			if (e === void 0) break;
 			this.cache.delete(e);
@@ -313,53 +314,45 @@ var j = t.createContext({
 });
 // src/useApi.ts
 function M(e) {
-	let { config: n, store: i } = t.useContext(j), [a, o] = t.useState(e.initialValue), [s, c] = t.useState(d.NotInit), [l, u] = t.useState({ id: 0 }), f = t.useRef(0), p = t.useRef(null), h = t.useRef(void 0), g = t.useRef(e);
+	let { config: n, store: i } = t.useContext(j), [a, o] = t.useState(e.initialValue), [s, c] = t.useState(d.NotInit), l = t.useRef(null), u = t.useRef(null), f = t.useRef(void 0), p = t.useRef(!0), h = t.useRef(e);
 	t.useEffect(() => {
-		g.current = e;
+		h.current = e;
 	});
-	let _ = t.useCallback((e) => {
-		h.current !== void 0 && (clearTimeout(h.current), h.current = void 0);
-		let t = p.current;
-		t && !t.deferred.settled && t.deferred.reject(new r());
-		let n = m();
-		n.promise.catch(N);
-		let i = ++f.current;
-		p.current = {
-			id: i,
-			deferred: n
-		};
-		let a = () => (u({
-			id: i,
-			params: e
-		}), n.promise), o = g.current.debounce;
-		return typeof o == "number" ? (h.current = setTimeout(() => {
-			h.current = void 0, a();
-		}, o), n.promise) : a();
-	}, []);
-	if (t.useEffect(() => () => {
-		h.current !== void 0 && (clearTimeout(h.current), h.current = void 0);
-		let e = p.current;
-		e && !e.deferred.settled && e.deferred.reject(new r());
-	}, []), t.useEffect(() => {
-		if (l.id === 0) return;
-		let e = p.current;
-		if (e && e.id === l.id) return A({
-			apiParams: l.params ?? {},
-			params: g.current,
+	let g = t.useCallback((e) => {
+		if (!p.current) {
+			let e = m();
+			return e.promise.catch(N), e.reject(new r()), e.promise;
+		}
+		f.current !== void 0 && (clearTimeout(f.current), f.current = void 0);
+		let t = l.current;
+		t && !t.settled && t.reject(new r()), u.current?.(), u.current = null;
+		let a = m();
+		a.promise.catch(N), l.current = a;
+		let s = () => (u.current = A({
+			apiParams: e ?? {},
+			params: h.current,
 			config: n,
 			store: i,
-			deferred: e.deferred,
+			deferred: a,
 			setData: o,
 			setLoadingState: c
-		});
-	}, [l.id]), e.suspense && s === d.Pending) {
-		let e = p.current;
-		if (e) throw e.deferred.promise;
+		}), a.promise), d = h.current.debounce;
+		return typeof d == "number" ? (f.current = setTimeout(() => {
+			f.current = void 0, s();
+		}, d), a.promise) : s();
+	}, [n, i]);
+	if (t.useEffect(() => (p.current = !0, () => {
+		p.current = !1, f.current !== void 0 && (clearTimeout(f.current), f.current = void 0), u.current?.(), u.current = null;
+		let e = l.current;
+		e && !e.settled && e.reject(new r());
+	}), []), e.suspense && s === d.Pending) {
+		let e = l.current;
+		if (e) throw e.promise;
 	}
 	return [
 		a,
 		s,
-		_
+		g
 	];
 }
 var N = () => void 0;

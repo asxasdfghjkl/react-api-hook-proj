@@ -57,16 +57,16 @@ types ─────→ ErrorReason ─→ retry
 ## 為什麼要拆
 
 - `useApi.ts` 原本 418 行，同時包含 hook、HTTP、快取與 config 組裝；`sendRequest` 與 cache 無法在沒有 React 的情況下測試。
-- 拆分後：`internal/http.ts`（124 行）、`internal/runRequest.ts`（191 行）、`ApiStore.ts`（74 行）都能用 `bun test` 直接測；`useApi.ts` 降到 124 行。
+- 拆分後：`internal/http.ts`（124 行）、`internal/runRequest.ts`（191 行）、`ApiStore.ts`（78 行）都能用 `bun test` 直接測；`useApi.ts` 降到 121 行。
 - `runRequest` 的測試用 `Bun.serve` 起一個真實 HTTP server，不需要 DOM 或 mock axios。
 - `types/` 原本反向 import `../useApi`，形成 `types → useApi → types` 的型別循環；現在 `ApiRequestParams` 只依賴 `HttpMethod`，循環消失。
 
 ## 已知限制
 
-- **hook 層（render / Suspense）仍無自動化測試**。`runRequest` 已覆蓋請求生命週期，剩下的是 React 接線；要補需要 `happy-dom` + `@testing-library/react`。
-- **每次 `trigger()` 多一次 render**：`setRequest` 觸發 render，effect 才送出請求。要消除需改成 ref-driven，但會影響 Suspense 的 throw 時機。
+- **Suspense 的 throw 行為沒有自動化測試**。`runRequest`、hook 的 trigger/state 流程與 cache 都有測試；剩下 Suspense 與 ErrorBoundary 的組合仍靠瀏覽器手測。
 - **`runRequest` 191 行**仍是單一較長的函式；它只負責「一次請求」，再拆會讓 scope 參數變多，暫不處理。
 - **`ApiStore` 的 cache 沒有 TTL**，只有 100 筆上限與 LRU 淘汰。
+- **`trigger()` 直接啟動請求**（效能考量，少一次 render）。因此 trigger 之後才發生的 render 不會改變已送出的請求參數；下一次 trigger 才會。
 
 ## 相關
 

@@ -162,7 +162,7 @@ class ApiStore {
 const defaultStore: ApiStore;
 ```
 
-`read` refreshes recency, so frequently read entries survive eviction (LRU). Pass an instance to `UseApiProvider` to isolate caches between subtrees or between tests:
+`read` refreshes recency, so frequently read entries survive eviction (LRU). Cached responses are shallow copies with the adapter's `request` object removed; `data`, `status`, `statusText`, `headers` and `config` are preserved. Pass an instance to `UseApiProvider` to isolate caches between subtrees or between tests:
 
 ```tsx
 const store = new ApiStore(50);

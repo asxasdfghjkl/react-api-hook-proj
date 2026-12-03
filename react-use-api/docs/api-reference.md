@@ -73,7 +73,7 @@ type ApiRequestParams = {
 | `query` | Axios `params`. Merged as `{ ...query, ...requestConfig.params }`, so `requestConfig.params` wins on conflicts. |
 | `body` | Axios `data`. |
 | `requestConfig` | Spread into the Axios request config first; its `url`, `method`, `data` and `signal` are then overwritten by the hook. `timeout` is respected. |
-| `api.*` | Per-call override of the hook's `cacheKey` / `parallelKey` / `method`. |
+| `api.*` | Per-call override of the hook's `cacheKey` / `parallelKey` / `method`. `api.clearCache` deletes that cache key before the request runs. |
 
 `url` is not accepted in `ApiRequestParams` — the URL always comes from the hook option (with `{params}` substitution).
 
@@ -114,6 +114,7 @@ function clearApiCache(cacheKey?: string): void;
 
 - `clearApiCache()` drops every entry.
 - `clearApiCache('/users/1')` deletes one entry. The argument must be the **resolved** key: the explicit string you passed, or the derived key when `cacheKey: true`.
+- `trigger({ api: { clearCache: '/users/1' } })` deletes that key before the request runs, without calling `clearApiCache()` yourself.
 - The cache holds at most 100 responses; the oldest entry is evicted on overflow.
 
 ### Derived key format
@@ -268,8 +269,7 @@ While pending, the hook throws the current request's promise. React catches it i
 
 Verified against the current source; all are current behaviour, not proposals.
 
-- **`extra` is not used anywhere.** It is declared in `ApiRequestParams` but never read.
-- **`api.clearCache` is not used anywhere.** Use `clearApiCache()` instead.
+- **`extra` is only passed through.** The hook never reads it, but it is included in the `request` argument of `onSuccess`, so it works as per-call context.
 - **`onResponse` returning `false` fails the request.** The response is discarded, `loadingState` becomes `Error`, `onError` receives reason `filtered`, and the trigger promise rejects with `ApiResponseFilteredError`.
 - **Cache and dedupe state are module-global**, shared by every hook instance. The cache is capped at 100 entries with FIFO eviction and has no TTL.
 - **Cache hits skip `onBeforeRequest`.** The network config is only built when a request is actually sent.

@@ -22,9 +22,3 @@ export type RetryOn = (info: ErrorInfo, error: unknown) => boolean;
  * Axios errors are passed through untouched, so `error.response` stays usable.
  */
 export declare function getErrorReason(error: unknown): ErrorInfo;
-/**
- * Default retry policy: transient transport and server failures.
- * Timeouts are deliberately excluded because the server may already have
- * processed the request, and retrying would multiply the wait time.
- */
-export declare const defaultRetryOn: RetryOn;

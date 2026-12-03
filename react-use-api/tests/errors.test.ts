@@ -6,8 +6,8 @@ import {
 	ApiHandlingError,
 	ApiResponseFilteredError,
 } from '../src/ApiError';
-import { defaultRetryOn, getErrorReason } from '../src/ErrorReason';
-import { shouldRetry } from '../src/internal/retry';
+import { getErrorReason } from '../src/ErrorReason';
+import { defaultRetryOn, shouldRetry } from '../src/retry';
 
 function axiosError(code: string, status?: number) {
 	const response: AxiosResponse | undefined =

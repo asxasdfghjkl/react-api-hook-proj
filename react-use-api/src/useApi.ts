@@ -1,78 +1,35 @@
-import axios from 'axios';
-import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import type { AxiosResponse } from 'axios';
 import React from 'react';
+import { ApiAbortError, ApiHandlingError } from './ApiError';
+import { getErrorReason } from './ErrorReason';
 import {
-	ApiAbortError,
-	ApiHandlingError,
-	ApiResponseFilteredError,
-} from './ApiError';
-import { defaultRetryOn, getErrorReason } from './ErrorReason';
-import type { ErrorInfo, RetryOn } from './ErrorReason';
+	cacheStore,
+	clearApiCache,
+	parallelStore,
+	writeCache,
+} from './internal/cache';
+import { callHandler } from './internal/handlers';
+import {
+	buildRequestConfig,
+	filterResponse,
+	sendRequest,
+} from './internal/http';
 import { makePromise } from './internal/makePromise';
 import type { Deferred } from './internal/makePromise';
 import { RequestSubject } from './internal/RequestSubject';
-import { shouldRetry } from './internal/retry';
 import { LoadingState } from './LoadingState';
+import { defaultRetryOn } from './retry';
 import type { ApiRequestParams } from './types/ApiRequestParams';
+import type { ApiTrigger } from './types/ApiTrigger';
+import type { UseApiParams } from './types/UseApiParams';
 import { UseApiContext } from './UseApiContext';
-import type { UseApiConfig } from './UseApiContext';
 import { resolveKey } from './utilities/cacheKey';
 import { resolveUrl } from './utilities/url';
-
-const CACHE_LIMIT = 100;
-
-export type UseApiParams<TPayload, TData> = {
-	url: string;
-	method?: 'get' | 'post' | 'put' | 'patch' | 'delete';
-	initialValue: TData;
-
-	cacheKey?: string | boolean;
-	parallelKey?: string | boolean;
-
-	suspense?: boolean;
-
-	debounce?: number;
-	/** Axios timeout in milliseconds. `0` / omitted means no client-side timeout. */
-	timeout?: number;
-
-	retry?: number;
-	/** Decides whether a failed attempt is retried. Replaces the default policy. */
-	retryOn?: RetryOn;
-
-	onBeforeRequest?: (
-		request: AxiosRequestConfig
-	) => AxiosRequestConfig;
-	onSuccess?: (
-		payload: TPayload,
-		response: AxiosResponse<any>,
-		request: ApiRequestParams
-	) => TData;
-	onError?: (
-		error: any,
-		setData: React.Dispatch<React.SetStateAction<TData>>,
-		info: ErrorInfo
-	) => void;
-};
 
 type RequestState = {
 	id: number;
 	params?: ApiRequestParams;
 };
-
-const cacheStore = new Map<string, AxiosResponse<any>>();
-const parallelStore = new Map<string, RequestSubject<AxiosResponse<any>>>();
-
-/**
- * Clear Api Cache data
- * @param cacheKey if empty remove all cache data
- */
-export function clearApiCache(cacheKey?: string) {
-	if (cacheKey) {
-		cacheStore.delete(cacheKey);
-	} else {
-		cacheStore.clear();
-	}
-}
 
 export function useApi<TPayload = any, TData = TPayload>(
 	params: UseApiParams<TPayload, TData>
@@ -214,6 +171,11 @@ export function useApi<TPayload = any, TData = TPayload>(
 			deferred.resolve(value);
 		};
 
+		const clearCache = apiParams.api?.clearCache;
+		if (typeof clearCache === 'string' && clearCache) {
+			clearApiCache(clearCache);
+		}
+
 		if (cacheKey !== null) {
 			const cached = cacheStore.get(cacheKey);
 			if (cached) {
@@ -231,7 +193,7 @@ export function useApi<TPayload = any, TData = TPayload>(
 		if (!subject) {
 			const abortController = new AbortController();
 
-			let axiosRequest: AxiosRequestConfig;
+			let axiosRequest;
 			try {
 				axiosRequest = buildRequestConfig(
 					abortController,
@@ -310,109 +272,8 @@ export function useApi<TPayload = any, TData = TPayload>(
 	return [data, loadingState, trigger] as [
 		typeof data,
 		typeof loadingState,
-		typeof trigger
+		ApiTrigger<TData>
 	];
-}
-
-async function sendRequest(
-	axiosRequest: AxiosRequestConfig,
-	retry: number,
-	retryOn: RetryOn,
-	onResponse: (response: AxiosResponse<any>) => Promise<AxiosResponse<any>>
-): Promise<AxiosResponse<any>> {
-	let attempt = 0;
-
-	while (true) {
-		try {
-			return await onResponse(await axios(axiosRequest));
-		} catch (error) {
-			const info = getErrorReason(error);
-			if (!shouldRetry(attempt, retry, info, error, retryOn)) {
-				throw error;
-			}
-			attempt += 1;
-		}
-	}
-}
-
-async function filterResponse(
-	response: AxiosResponse<any>,
-	config: UseApiConfig
-) {
-	if (typeof config.onResponse !== 'function') {
-		return response;
-	}
-
-	let keep: boolean;
-	try {
-		keep = await config.onResponse(response);
-	} catch (error) {
-		throw new ApiHandlingError(error);
-	}
-	if (!keep) {
-		throw new ApiResponseFilteredError(response.status);
-	}
-	return response;
-}
-
-function buildRequestConfig(
-	abortController: AbortController,
-	apiParams: ApiRequestParams,
-	params: UseApiParams<any, any>,
-	requestUrl: string,
-	method: UseApiParams<any, any>['method'],
-	config: UseApiConfig
-) {
-	let axiosRequest: AxiosRequestConfig = {
-		...apiParams.requestConfig,
-		url: requestUrl,
-		params: { ...apiParams.query, ...apiParams.requestConfig?.params },
-		method,
-		data: apiParams.body,
-		signal: abortController.signal,
-	};
-
-	if (config.accessToken) {
-		axiosRequest.headers = {
-			...axiosRequest.headers,
-			Authorization: 'Bearer ' + config.accessToken,
-		};
-	}
-
-	if (typeof config.onBeforeRequest === 'function') {
-		axiosRequest = callHandler(() =>
-			config.onBeforeRequest!(axiosRequest)
-		);
-	}
-	if (typeof params.onBeforeRequest === 'function') {
-		axiosRequest = callHandler(() => params.onBeforeRequest!(axiosRequest));
-	}
-
-	const timeout =
-		apiParams.requestConfig?.timeout ?? params.timeout ?? config.timeout;
-	if (typeof timeout === 'number' && timeout > 0) {
-		axiosRequest.timeout = timeout;
-	}
-
-	return axiosRequest;
-}
-
-function writeCache(key: string, response: AxiosResponse<any>) {
-	cacheStore.delete(key);
-	cacheStore.set(key, response);
-	while (cacheStore.size > CACHE_LIMIT) {
-		const oldest = cacheStore.keys().next().value;
-		if (oldest === undefined) break;
-		cacheStore.delete(oldest);
-	}
-}
-
-function callHandler<T>(handler: () => T): T {
-	try {
-		return handler();
-	} catch (error) {
-		throw new ApiHandlingError(error);
-	}
 }
 
 const noop = () => void 0;

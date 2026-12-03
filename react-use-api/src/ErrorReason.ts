@@ -67,13 +67,3 @@ export function getErrorReason(error: unknown): ErrorInfo {
 	}
 	return { reason: 'unexpected' };
 }
-
-/**
- * Default retry policy: transient transport and server failures.
- * Timeouts are deliberately excluded because the server may already have
- * processed the request, and retrying would multiply the wait time.
- */
-export const defaultRetryOn: RetryOn = ({ reason, statusCode }) =>
-	reason === 'network' ||
-	reason === 'http_server' ||
-	(reason === 'http_client' && (statusCode === 429 || statusCode === 408));

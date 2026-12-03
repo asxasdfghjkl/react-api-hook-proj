@@ -1,2 +1,2 @@
 import { ApiRequestParams } from './ApiRequestParams';
-export type ApiTrigger<TData> = (requestParams: ApiRequestParams) => Promise<TData>;
+export type ApiTrigger<TData> = (requestParams?: ApiRequestParams) => Promise<TData>;

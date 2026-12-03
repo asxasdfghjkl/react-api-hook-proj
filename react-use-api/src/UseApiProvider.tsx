@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { UseApiConfig, UseApiContext } from './UseApiContext';
+import { UseApiContext } from './UseApiContext';
+import type { UseApiConfig } from './types/UseApiConfig';
 
 declare interface UseApiProviderProps {
 	config: UseApiConfig;

@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig } from 'axios';
-import { UseApiParams } from '../useApi';
-import { KeyValueObject } from './KeyValueObject';
+import type { HttpMethod } from './HttpMethod';
+import type { KeyValueObject } from './KeyValueObject';
 
 export type ApiRequestParams = {
 	params?: KeyValueObject;
@@ -8,7 +8,11 @@ export type ApiRequestParams = {
 	body?: KeyValueObject;
 	extra?: KeyValueObject;
 	requestConfig?: AxiosRequestConfig;
-	api?: Pick<UseApiParams<any, any>, 'cacheKey' | 'parallelKey' | 'method'> & {
+	api?: {
+		cacheKey?: string | boolean;
+		parallelKey?: string | boolean;
+		method?: HttpMethod;
+		/** Clears this cache key before the request runs. */
 		clearCache?: string;
 	};
 };

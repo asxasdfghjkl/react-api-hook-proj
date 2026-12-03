@@ -122,6 +122,7 @@ const [data, loadingState, trigger] = useApi<TPayload, TData>(options);
 | `api.cacheKey` | `string \| boolean` | Per-call override of the hook's `cacheKey`. |
 | `api.parallelKey` | `string \| boolean` | Per-call override of the hook's `parallelKey`. |
 | `api.method` | `string` | Per-call override of the HTTP method. |
+| `api.clearCache` | `string` | Deletes that cache key before the request runs. |
 
 ## Provider config (`UseApiConfig`)
 

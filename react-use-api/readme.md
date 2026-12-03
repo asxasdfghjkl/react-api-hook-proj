@@ -9,6 +9,7 @@
 - **Explicit triggering** — no accidental requests on mount, no `useEffect` boilerplate.
 - **Promise-based** — `trigger()` resolves with the response data, rejects with the error.
 - **Cache** — cache by URL, by custom key, or not at all, per call.
+- **Cache control** — `useApiCache()` reads or clears the provider's cache.
 - **Request deduplication** — identical in-flight requests share one network call (`parallelKey`).
 - **Retry** — per-request retry budget with a configurable `retryOn` policy.
 - **Errors** — every failure classified into a stable `ErrorReason` (`network`, `timeout`, `http_server`, `handling`, …).
@@ -23,7 +24,6 @@
 | Peer | Version |
 | --- | --- |
 | `react` | `>=18.0.0` |
-| `react-dom` | `>=18.0.0` |
 | `axios` | `>=1.21.0` |
 
 Ships ESM (`lib/index.es.js`), CJS (`lib/index.cjs`) and UMD builds, with TypeScript declarations and an `exports` map so both `import` and `require` resolve correctly in Node.
@@ -40,7 +40,7 @@ npm install @asxasdfghjkl/react-use-api axios
 
 ## Quick start
 
-Wrap your app (or any subtree) with `UseApiProvider` so that a base URL and shared request behaviour are inherited by every `useApi` hook below it:
+Optionally wrap your app (or any subtree) with `UseApiProvider` so that a base URL and shared request behaviour are inherited by every `useApi` hook below it. Without a provider, hooks use an empty config and the default global cache store.
 
 ```tsx
 import { UseApiProvider } from '@asxasdfghjkl/react-use-api';
@@ -93,49 +93,9 @@ const [data, loadingState, trigger] = useApi<TPayload, TData>(options);
 | 1 | `loadingState` | `LoadingState` | `NotInit` (−1), `Pending` (0), `Loaded` (1), `Error` (2). |
 | 2 | `trigger` | `(params?: ApiRequestParams) => Promise<TData>` | Fires the request and returns its data. |
 
-## Hook options (`UseApiParams`)
+## Options
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `url` | `string` | — | Endpoint. `{name}` placeholders are replaced from `trigger({ params })`. Relative URLs are joined with `config.baseUrl`. |
-| `initialValue` | `TData` | — | Initial and fallback data value. |
-| `method` | `'get' \| 'post' \| 'put' \| 'patch' \| 'delete'` | `axios` default (`get`) | HTTP method. Can be overridden per call via `trigger({ api: { method } })`. |
-| `cacheKey` | `string \| boolean` | — | `true` → key is the final URL. A string → explicit key. Omitted/`false` → no caching. |
-| `parallelKey` | `string \| boolean` | — | `true` → key is the final URL. Deduplicates concurrent identical requests; every subscriber receives the same response. |
-| `debounce` | `number` | — | Milliseconds to delay `trigger()`. Repeated calls reset the timer. |
-| `timeout` | `number` | Axios default (`0`, no timeout) | Axios timeout in milliseconds. Overridden by `requestConfig.timeout`, overrides `UseApiConfig.timeout`. |
-| `retry` | `number` | `0` | Extra attempts after a failed request, counted per request. |
-| `retryDelay` | `number` | `0` | Milliseconds to wait before each retry attempt. |
-| `retryOn` | `(info, error) => boolean` | `defaultRetryOn` | Decide whether a failure is retried. Replaces the default policy. |
-| `suspense` | `boolean` | `false` | While `Pending`, throw the request promise so a `<Suspense>` boundary renders the fallback. |
-| `onBeforeRequest` | `(config: AxiosRequestConfig) => AxiosRequestConfig` | — | Last-chance mutation of the Axios config, after the provider's own `onBeforeRequest`. |
-| `onSuccess` | `(payload, response, request) => TData` | — | Transform the payload before it is stored. Throw inside to route to `onError` as `handling`. |
-| `onError` | `(error, setData, info: ErrorInfo) => void` | — | Receives the error, `setData` for a fallback value, and the classified `ErrorInfo`. |
-
-## Trigger params (`ApiRequestParams`)
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `params` | `Record<string, any>` | Values for `{placeholders}` in `url`. |
-| `query` | `Record<string, any>` | Query string. Merged over `requestConfig.params`. |
-| `body` | `unknown` | Request body (`data` in Axios terms): plain object, string, `FormData`, … |
-| `requestConfig` | `AxiosRequestConfig` | Per-call Axios config (headers, `params`, `timeout`, …). Overrides hook/provider values. |
-| `api.cacheKey` | `string \| boolean` | Per-call override of the hook's `cacheKey`. |
-| `api.parallelKey` | `string \| boolean` | Per-call override of the hook's `parallelKey`. |
-| `api.method` | `string` | Per-call override of the HTTP method. |
-| `api.clearCache` | `string` | Deletes that cache key before the request runs. |
-
-## Provider config (`UseApiConfig`)
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `baseUrl` | `string` | Prefix for relative URLs. Absolute URLs are left untouched. |
-| `accessToken` | `string` | Sent as `Authorization: Bearer <token>`. |
-| `timeout` | `number` | Default Axios timeout for every hook in the tree. |
-| `onBeforeRequest` | `(config) => config` | Global mutation, e.g. adding headers. |
-| `onResponse` | `(response) => boolean \| Promise<boolean>` | Return `false` to drop a response; the request then fails with reason `filtered`. |
-
-`UseApiProvider` is optional: without it hooks use an empty config and the global default store, so only absolute URLs work. The provider also accepts a `store` prop (`ApiStore`) to scope the cache:
+`useApi` accepts `url`, `initialValue`, `method`, `cacheKey`, `parallelKey`, `debounce`, `timeout`, `retry`, `retryDelay`, `retryOn`, `suspense`, `onBeforeRequest`, `onSuccess` and `onError`. `trigger()` accepts `params`, `query`, `body`, `requestConfig` and the per-call `api.*` overrides (including `api.clearCache`). The provider accepts `config` and an optional `store`:
 
 ```tsx
 const store = new ApiStore(50);
@@ -144,6 +104,8 @@ const store = new ApiStore(50);
 	{children}
 </UseApiProvider>;
 ```
+
+Every option, default and type is documented in the [API reference](https://github.com/asxasdfghjkl/react-api-hook-proj/blob/master/react-use-api/docs/api-reference.md).
 
 ## Recipes
 

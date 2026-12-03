@@ -20,12 +20,11 @@ export default defineConfig({
 				format === 'cjs' ? 'index.cjs' : `index.${format}.js`,
 		},
 		rollupOptions: {
-			external: ['react', 'react-dom', 'axios'],
+			external: ['react', 'axios'],
 			output: {
 				globals: {
 					axios: 'axios',
 					react: 'React',
-					'react-dom': 'ReactDOM',
 				},
 			},
 		},

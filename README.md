@@ -15,6 +15,7 @@ Bun workspace for [`@asxasdfghjkl/react-use-api`](react-use-api), a typed React 
 - [API reference](react-use-api/docs/api-reference.md)
 - [Module structure](react-use-api/docs/architecture.md)
 - [Packaging notes](react-use-api/docs/packaging.md)
+- [Changelog](CHANGELOG.md)
 - [Bun / TypeScript 7 toolchain migration](docs/setup/bun-toolchain-migration.md)
 
 ## Development
